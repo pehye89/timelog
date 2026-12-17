@@ -11,7 +11,7 @@
     <style>
         @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
     </style>
-    <link rel="stylesheet" href="css/style.css?v=261127.01">
+    <link rel="stylesheet" href="css/style.css?v=261216.01">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 
     <!--
@@ -210,6 +210,7 @@
                 <div class="flex-row flex-gap-sm" id="mgmtBulkBtns">
                     <button class="btn-ghost btn-ghost--sm" onclick="toggleAllManagement(true)">모두 펴기</button>
                     <button class="btn-ghost btn-ghost--sm" onclick="toggleAllManagement(false)">모두 접기</button>
+                    <button class="btn-text" onclick="openOpsImport()" title="운영 게시판에서 불러오기">운영 불러오기</button>
                     <button class="btn-text" id="mgmtAddBtn" onclick="openModal('addJobModal')">+ 추가</button>
                 </div>
             </div>
@@ -308,7 +309,11 @@
 
             <div class="section-box">
                 <div class="list-header">
-                    <h3>운영별 상세</h3>
+                    <h3 class="help-heading">주간 업무보고
+                        <button type="button" class="icon-btn-sm" onclick="openWeeklyExport()" title="엑셀 내보내기" aria-label="엑셀 내보내기">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        </button>
+                    </h3>
                     <div class="flex-row flex-gap-sm">
                         <button class="btn-ghost btn-ghost--sm" onclick="toggleAllWeekly(true)">모두 펴기</button>
                         <button class="btn-ghost btn-ghost--sm" onclick="toggleAllWeekly(false)">모두 접기</button>
@@ -321,7 +326,7 @@
 
     <div class="quick-complete-menu hidden" id="quickCompleteMenu"></div>
 
-    <footer class="footer">Made by Eunhye. <span class="app-version-tag">ver 261127.01</span></footer>
+    <footer class="footer">Made by Eunhye. <span class="app-version-tag">ver 261216.01</span></footer>
 </div>
 
 <!-- MODALS -->
@@ -522,6 +527,42 @@
 
 <!-- Manual Add Log Modal -->
 <!-- ERP(ECOUNT) 시간 로그 자동입력 -->
+<div class="modal-bg" id="opsImportModal" onclick="if(event.target===this) closeModal('opsImportModal')">
+    <div class="modal-box modal-box--wide">
+        <div class="modal-header">운영 불러오기</div>
+        <div class="modal-sub">운영 게시판 목록을 읽어 새 운영만 추가해요. 이미 있는 운영번호는 빠져요.</div>
+
+        <div class="erp-section">
+            <div class="erp-section-title">① 처음 한 번만: 즐겨찾기 만들기</div>
+            <div class="erp-section-desc">아래 「운영→TimeLog」 버튼을 브라우저 즐겨찾기 막대로 끌어다 놓으세요.</div>
+            <div class="erp-bm-row">
+                <a id="opsBookmarkLink" class="erp-bm-link" draggable="true" href="#" onclick="event.preventDefault(); showToast('누르지 말고 즐겨찾기 막대로 끌어다 놓으세요');" title="즐겨찾기 막대로 끌어다 놓으세요">운영→TimeLog</a>
+                <button class="btn-ghost btn-ghost--sm" onclick="copyOpsBookmarklet()">끌어다 놓기가 안 되면 주소 복사</button>
+            </div>
+        </div>
+
+        <div class="erp-section">
+            <div class="erp-section-title">② 운영 게시판에서 복사</div>
+            <div class="erp-section-desc">운영 게시판 목록 화면에서 즐겨찾기 「운영→TimeLog」를 누르고, 오른쪽 아래 안내창의 「복사하기」를 눌러요. 지금 보이는 쪽만 읽으니 여러 쪽이면 쪽마다 반복하거나 한 쪽에 보이는 글 수를 늘려 주세요. 즐겨찾기가 안 되면 게시판 표를 드래그해 복사(Ctrl+C)해도 돼요.</div>
+        </div>
+
+        <div class="erp-section erp-section--last">
+            <div class="erp-section-title">③ 붙여 넣고 고르기</div>
+            <div class="ops-import-tools">
+                <button class="btn-solid btn-solid--sm" onclick="pasteOpsImport()">복사한 목록 붙여넣기</button>
+                <input type="text" id="opsImportPaste" class="ops-import-paste" placeholder="안 되면 여기를 누르고 Ctrl+V" onpaste="pasteOpsImportEvent(event)">
+                <label class="ops-import-owner">담당자명 <input type="text" id="opsImportOwner" placeholder="비우면 전체" oninput="renderOpsImportList()"></label>
+            </div>
+            <div class="ops-import-list" id="opsImportList"></div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-ghost" onclick="closeModal('opsImportModal')">닫기</button>
+            <button class="btn-solid" id="opsImportBtn" onclick="runOpsImport()" disabled>추가</button>
+        </div>
+    </div>
+</div>
+
 <div class="modal-bg" id="erpFillModal" onclick="if(event.target===this) closeModal('erpFillModal')">
     <div class="modal-box modal-box--wide">
         <div class="modal-header">ERP 자동입력</div>
@@ -577,6 +618,33 @@
     </div>
 </div>
 
+<div class="modal-bg" id="whatsNewModal">
+    <div class="modal-box whats-new-box">
+        <div class="modal-header">새로워진 점 <span class="whats-new-ver" id="whatsNewVersion"></span></div>
+        <ul class="help-list" id="whatsNewList"></ul>
+        <div class="modal-actions">
+            <button class="btn-ghost" onclick="closeModal('whatsNewModal'); openHelp()">도움말 보기</button>
+            <button class="btn-solid" onclick="closeModal('whatsNewModal')">확인</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-bg" id="weeklyExportModal">
+    <div class="modal-box">
+        <div class="modal-header">주간보고 엑셀 내보내기</div>
+        <p class="modal-desc" id="weeklyExportSummary"></p>
+        <div class="grid-2">
+            <div class="form-group"><label>파트</label><input type="text" id="weeklyExportPart" placeholder="예: DQM"></div>
+            <div class="form-group"><label>담당자</label><input type="text" id="weeklyExportOwner" placeholder="이름"></div>
+        </div>
+        <p class="modal-note">파트 · 담당자는 다음에도 그대로 쓰여요.</p>
+        <div class="modal-actions">
+            <button class="btn-ghost" onclick="closeModal('weeklyExportModal')">취소</button>
+            <button class="btn-solid" id="weeklyExportBtn" onclick="runWeeklyExport()">내보내기</button>
+        </div>
+    </div>
+</div>
+
 <div class="modal-bg" id="manualAddModal">
     <div class="modal-box">
         <div class="modal-header">타임로그 추가</div>
@@ -615,22 +683,24 @@
     </div>
 </div>
 
-<script src="js/utils.js?v=261127.01"></script>
-<script src="js/state.js?v=261127.01"></script>
-<script src="js/storage.js?v=261127.01"></script>
-<script src="js/settings.js?v=261127.01"></script>
-<script src="js/backup.js?v=261127.01"></script>
-<script src="js/tracker.js?v=261127.01"></script>
-<script src="js/history.js?v=261127.01"></script>
-<script src="js/datepicker.js?v=261127.01"></script>
-    <script src="js/timelog.js?v=261127.01"></script>
-    <script src="js/memo.js?v=261127.01"></script>
-    <script src="js/help.js?v=261127.01"></script>
-    <script src="js/erpfill.js?v=261127.01"></script>
-<script src="js/timeline.js?v=261127.01"></script>
-<script src="js/management.js?v=261127.01"></script>
-<script src="js/weekly.js?v=261127.01"></script>
-<script src="js/modals.js?v=261127.01"></script>
-<script src="js/app.js?v=261127.01"></script>
+<script src="js/utils.js?v=261216.01"></script>
+<script src="js/state.js?v=261216.01"></script>
+<script src="js/storage.js?v=261216.01"></script>
+<script src="js/settings.js?v=261216.01"></script>
+<script src="js/backup.js?v=261216.01"></script>
+<script src="js/tracker.js?v=261216.01"></script>
+<script src="js/history.js?v=261216.01"></script>
+<script src="js/datepicker.js?v=261216.01"></script>
+    <script src="js/timelog.js?v=261216.01"></script>
+    <script src="js/memo.js?v=261216.01"></script>
+    <script src="js/help.js?v=261216.01"></script>
+    <script src="js/erpfill.js?v=261216.01"></script>
+<script src="js/timeline.js?v=261216.01"></script>
+<script src="js/management.js?v=261216.01"></script>
+<script src="js/weekly.js?v=261216.01"></script>
+    <script src="js/weeklyexport.js?v=261216.01"></script>
+    <script src="js/opsimport.js?v=261216.01"></script>
+<script src="js/modals.js?v=261216.01"></script>
+<script src="js/app.js?v=261216.01"></script>
 </body>
 </html>
