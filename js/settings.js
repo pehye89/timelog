@@ -120,6 +120,7 @@
         if (data.presets) savePresets(data.presets);
         if (data.history) saveHistory(data.history);
         if (data.memos) saveMemos(data.memos); // 메모가 없는 예전 백업이면 지금 메모를 그대로 둔다
+        fillMissingEndDates();
         loadSettings(); renderAll(); closeModal('exportBackupModal');
     }
 

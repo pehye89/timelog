@@ -42,6 +42,28 @@
         return first || job.startDate || '';
     }
 
+    // 운영의 마지막 기록일 (기록이 없으면 '')
+    function getLastRecordDate(jobId, history) {
+        let last = '';
+        (history || getHistory()).forEach(h => { if (h.jobId === jobId && h.date && h.date > last) last = h.date; });
+        return last;
+    }
+    // 완료 처리할 때 완료일 기본값: 마지막으로 기록한 날 (기록이 없으면 오늘). 직접 넣은 완료일은 건드리지 않는다
+    function defaultEndDate(jobId, history) { return getLastRecordDate(jobId, history) || getTodayIso(); }
+    // 완료인데 완료일이 빈 운영(예전 데이터 · 불러온 백업)은 마지막 기록일로 채운다
+    function fillMissingEndDates() {
+        const presets = getPresets();
+        const history = getHistory();
+        let changed = false;
+        presets.forEach(p => {
+            if (p.status === 'completed' && !p.endDate) {
+                const last = getLastRecordDate(p.id, history);
+                if (last) { p.endDate = last; changed = true; }
+            }
+        });
+        if (changed) savePresets(presets);
+    }
+
     // 기간 표기: "2026-10-22 ~ 2026-10-30" (완료 전에는 "2026-10-22 ~")
     function formatPeriod(start, end) {
         return `${start || '-'} ~${end ? ' ' + end : ''}`;

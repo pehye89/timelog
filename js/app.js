@@ -1,5 +1,5 @@
     document.addEventListener("DOMContentLoaded", () => {
-        initData(); goToToday(); loadSettings();
+        initData(); fillMissingEndDates(); goToToday(); loadSettings();
         sessionBulletEditor = createBulletEditor(document.getElementById('sessionBullets'), {
             placeholder: '지금 하는 일을 기록하세요',
             onChange: autoSaveSessionBullets

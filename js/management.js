@@ -110,7 +110,7 @@
         const p = getPresets(); const idx = p.findIndex(x => x.id === jobId);
         if (idx > -1) {
             p[idx].status = newStatus;
-            if (newStatus === 'completed' && !p[idx].endDate) p[idx].endDate = getTodayIso();
+            if (newStatus === 'completed' && !p[idx].endDate) p[idx].endDate = defaultEndDate(jobId);
             savePresets(p);
             renderAll();
             const toastMsgs = { active: '진행중으로 변경되었습니다', completed: '완료되었습니다', suspended: '중단으로 변경되었습니다' };
@@ -290,8 +290,14 @@
     }
 
     function toggleEditJobDateFields() {
-        const isAdmin = document.getElementById('editJobStatus').value === 'admin';
-        document.getElementById('editJobDateFields').classList.toggle('hidden', isAdmin);
+        const status = document.getElementById('editJobStatus').value;
+        document.getElementById('editJobDateFields').classList.toggle('hidden', status === 'admin');
+        // 완료로 바꾸면 비어 있는 완료일에 마지막 기록일을 미리 채워 보여 준다 (고치면 그 값으로 저장)
+        const endEl = document.getElementById('editJobEndDate');
+        if (status === 'completed' && !endEl.value) {
+            const id = Number(document.getElementById('editJobId').value);
+            endEl.value = defaultEndDate(id);
+        }
     }
 
     function openEditJob(id) {
@@ -336,7 +342,7 @@
                     presets[idx].startDate = startEl.value; presets[idx].startDateManual = !!startEl.value;
                 }
                 presets[idx].endDate = document.getElementById('editJobEndDate').value;
-                if (newStatus === 'completed' && !presets[idx].endDate) presets[idx].endDate = getTodayIso();
+                if (newStatus === 'completed' && !presets[idx].endDate) presets[idx].endDate = defaultEndDate(presets[idx].id);
             }
             presets[idx].color = tempSelectedColor;
             presets[idx].isCustomColor = isTempCustomColor;

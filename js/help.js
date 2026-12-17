@@ -17,6 +17,7 @@
             items: [
                 '데이터는 이 브라우저에만 저장돼요. [[백업 · 설정]]을 참고해 백업해 두세요',
                 '⚙ 설정에서 업무 · 점심 시간을 먼저 맞춰 두세요',
+                '업데이트 후 처음 열면 [[새로워진 점]] 알림으로 바뀐 내용을 알려 줘요',
             ],
             tips: ['운영 관리 → 타이머 → 시간로그 → 주간보고 순서로 써요'],
         },
@@ -37,7 +38,8 @@
             lead: '운영을 등록하고 상태를 관리해요.',
             items: [
                 '[[+ 추가]]로 등록, [[수정]]으로 편집',
-                '상태 버튼(▾)으로 진행중 · 완료 · 중단 전환',
+                '[[운영 불러오기]]: 운영 게시판 목록에서 즐겨찾기 「운영→TimeLog」를 누른 뒤 붙여 넣으면 새 운영만 추가 (같은 운영번호는 제외)',
+                '상태 버튼(▾)으로 진행중 · 완료 · 중단 전환. 완료하면 완료일은 마지막 기록일로 채워져요 (직접 고치면 그 값 유지)',
                 '삭제한 운영은 [[휴지통]]에서 복원',
                 '[[ERP 업무]]는 ERP 자동입력의 「업무」 칸 값 (비우면 「운영」)',
             ],
@@ -60,10 +62,11 @@
             items: [
                 '‹ › 로 주 이동, [[금주]]로 이번 주',
                 '[[금주요약]]: 운영별 합계',
-                '[[운영별 상세]]: 날짜별 기록 · 메모',
+                '[[주간 업무보고]]: 날짜별 기록 · 메모',
+                '[[주간 업무보고]] 옆 ⤓ 아이콘: 보고서 형식 엑셀(.xlsx)로 저장',
                 '상태는 [[운영 관리]]에서만 바꿀 수 있어요',
             ],
-            tips: ['‹ › 로 주 이동', '[[금주요약]]은 합계, [[운영별 상세]]는 날짜별 기록'],
+            tips: ['‹ › 로 주 이동', '[[금주요약]]은 합계, [[주간 업무보고]]는 날짜별 기록', '[[주간 업무보고]] 옆 아이콘으로 엑셀 저장'],
         },
         {
             id: 'memo', title: '메모', img: 'images/help/memo.webp',
@@ -197,3 +200,29 @@
             openHelp();
         }
     });
+
+    // ---------- 새로워진 점 알림 ----------
+    // 버전업 때 WHATS_NEW를 이번 변경 내용으로 바꾸면, 각 브라우저에서 처음 열 때 한 번 알림창이 뜬다.
+    // (처음 쓰는 사람에게는 띄우지 않는다)
+    const STORAGE_KEY_SEEN_VERSION = 'wt_minimal_seen_version';
+    const WHATS_NEW = {
+        version: '261216.01',
+        items: [
+            '[[주간보고]] 「운영별 상세」 이름이 [[주간 업무보고]]로 바뀌었어요',
+            '[[주간 업무보고]] 옆 ⤓ 아이콘으로 주간보고를 엑셀(.xlsx) 보고서로 저장해요',
+            '완료 처리하면 완료일이 마지막으로 기록한 날로 채워져요. 직접 고친 완료일은 그대로 유지돼요',
+            '[[운영 관리]] [[운영 불러오기]]로 운영 게시판 목록에서 새 운영만 한 번에 추가해요',
+        ],
+    };
+
+    function checkWhatsNew() {
+        if (document.querySelector('.modal-bg.open')) return; // 다른 창이 열려 있으면 다음에
+        const seen = localStorage.getItem(STORAGE_KEY_SEEN_VERSION);
+        localStorage.setItem(STORAGE_KEY_SEEN_VERSION, WHATS_NEW.version);
+        const isNewUser = !seen && !getPresets().length && !getHistory().length;
+        if (seen === WHATS_NEW.version || isNewUser || !WHATS_NEW.items.length) return;
+        document.getElementById('whatsNewVersion').textContent = `ver ${WHATS_NEW.version}`;
+        document.getElementById('whatsNewList').innerHTML = WHATS_NEW.items.map(t => `<li>${helpText(t)}</li>`).join('');
+        openModal('whatsNewModal');
+    }
+    document.addEventListener('DOMContentLoaded', () => setTimeout(checkWhatsNew, 300));
