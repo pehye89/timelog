@@ -595,6 +595,8 @@
         .modal-box { background: var(--bg-surface); padding: var(--space-12); border-radius: var(--radius-lg); width: 100%; max-width: 540px; transform: scale(0.95) translateY(10px); transition: var(--transition); box-shadow: var(--shadow-float); border: none; max-height: 90vh; overflow-y: auto; }
         .modal-bg.open .modal-box { transform: scale(1) translateY(0); }
         .modal-header { font-size: var(--fs-xl); font-weight: var(--fw-black); margin-bottom: var(--space-9); color: var(--text-strong); letter-spacing: -0.02em; }
+        .modal-desc { font-size: var(--fs-sm); color: var(--text-strong); margin: calc(-1 * var(--space-5)) 0 var(--space-8); }
+        .modal-note { font-size: var(--fs-xs); color: var(--text-muted); margin: calc(-1 * var(--space-3)) 0 0; }
         .modal-header--flush { margin-bottom: 0; }
         .modal-sub { margin-top: calc(var(--space-9) * -1 + var(--space-3)); margin-bottom: var(--space-8); font-size: var(--fs-sm); color: var(--text-muted); }
 
@@ -677,6 +679,9 @@
         .memo-empty { padding: var(--space-9) 0; text-align: center; font-size: var(--fs-sm); color: var(--text-muted); }
 
         /* ===== 도움말 ===== */
+        .whats-new-box { max-width: 480px; }
+        .whats-new-box .help-list { margin-bottom: var(--space-9); }
+        .whats-new-ver { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--text-muted); margin-left: 6px; letter-spacing: 0; }
         /* 탭 제목 옆 작은 「?」 */
         .help-heading { display: inline-flex; align-items: center; gap: var(--space-3); }
         .help-dot {
@@ -685,6 +690,8 @@
             display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); flex-shrink: 0;
         }
         .help-dot:hover { color: var(--text-strong); border-color: var(--text-muted); }
+        .icon-btn-sm { width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: var(--bg-subtle); color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); }
+        .icon-btn-sm:hover { color: var(--text-strong); background: var(--neutral-gray); }
         .folder-tabs-help { align-self: center; padding-right: var(--radius-lg); }
         .folder-tabs:has(.folder-tabs-help) .folder-tab--trash { margin-right: 0; }
         .help-tip {
@@ -761,6 +768,23 @@
         .erp-list { max-height: 220px; overflow-y: auto; margin: var(--space-5) 0 var(--space-6); }
         .erp-row { display: flex; gap: var(--space-5); padding: var(--space-4) 0; border-bottom: 1px dashed var(--border-subtle); font-size: var(--fs-sm); }
         .erp-row:last-child { border-bottom: none; }
+        /* 운영 가져오기 */
+        .ops-import-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin: var(--space-4) 0 var(--space-5); }
+        .ops-import-paste { flex: 1; min-width: 160px; height: 32px; font-size: var(--fs-xs); }
+        .ops-import-owner { display: inline-flex; align-items: center; gap: var(--space-3); font-size: var(--fs-xs); color: var(--text-muted); font-weight: var(--fw-semibold); }
+        .ops-import-owner input { width: 110px; height: 32px; font-size: var(--fs-xs); }
+        .ops-import-list { max-height: 300px; overflow-y: auto; border: 1px solid var(--neutral-gray); border-radius: var(--radius-sm); padding: 4px 14px; }
+        .ops-import-empty { padding: 18px 0; text-align: center; font-size: var(--fs-sm); color: var(--text-muted); }
+        .ops-import-summary { padding: 10px 0 8px; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--text-muted); border-bottom: 1px solid var(--neutral-gray); }
+        .ops-import-row { text-transform: none; letter-spacing: 0; font-weight: var(--fw-regular, 400); margin: 0; display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--border-subtle); cursor: pointer; }
+        .ops-import-row:last-child { border-bottom: none; }
+        .ops-import-row input { margin-top: 3px; flex-shrink: 0; width: auto; height: auto; }
+        .ops-import-main { min-width: 0; }
+        .ops-import-title { display: block; font-size: var(--fs-sm); color: var(--text-strong); overflow-wrap: anywhere; }
+        .ops-import-title b { margin-right: 4px; }
+        .ops-import-meta { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--text-muted); }
+        .ops-import-meta em { font-style: normal; color: var(--red); }
+        .ops-import-row.is-dup { opacity: .5; cursor: default; }
         .erp-row-no { flex-shrink: 0; width: 18px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
         .erp-row-main { min-width: 0; }
         .erp-row-title { display: block; color: var(--text-strong); word-break: keep-all; overflow-wrap: anywhere; }
